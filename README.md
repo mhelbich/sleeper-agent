@@ -66,7 +66,7 @@ restart the bot (`docker compose restart bot`). Without them it uses coloured ci
 | ------------------- | -------- | -------------------------------------------------------------------------- |
 | `DISCORD_TOKEN`     | yes      | The bot token                                                              |
 | `POSTGRES_PASSWORD` | yes      | Password of the bundled Postgres; letters and digits only                  |
-| `IMAGE_TAG`         | no       | Image version: a release such as `v0.4.0`, or `latest` (default)           |
+| `IMAGE_TAG`         | no       | Image version: a release such as `v1.0.0`, or `latest` (default)           |
 | `SENTRY_DSN`        | no       | Error reporting to any Sentry-compatible service (Sentry, GlitchTip)       |
 | `BOT_HEARTBEAT_URL` | no       | Gets a POST every minute while the bot is connected, for an uptime monitor |
 

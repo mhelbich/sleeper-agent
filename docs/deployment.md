@@ -28,7 +28,7 @@ In this order; each step's details are in the sections below.
    resource's URL), and the secrets `COOLIFY_URL` and `COOLIFY_TOKEN`, the latter a token of its own for
    this repo, with `deploy` + `write`.
 8. **Slash commands:** register them globally once.
-9. **First release:** `git tag v0.1.0 && git push origin v0.1.0`.
+9. **First release:** `git tag v1.0.0 && git push origin v1.0.0`.
 
 ## Flow
 
@@ -47,13 +47,13 @@ Pushes to `main` never deploy (Coolify's Auto Deploy is **off**).
 ## Shipping a release
 
 ```bash
-git tag v0.1.0 && git push origin v0.1.0
+git tag v1.0.0 && git push origin v1.0.0
 ```
 
-1. `promote` tags the commit's `:sha-…` image as `:v0.1.0` and `:latest` (registry-side copy, no
+1. `promote` tags the commit's `:sha-…` image as `:v1.0.0` and `:latest` (registry-side copy, no
    rebuild). Only commits that passed `main`'s CI can be released; if the tag is pushed together
    with `main`, it waits up to 20 minutes for the image.
-2. `deploy` runs `mhelbich/coolify-deploy-action` (v2, pinned by SHA): sets `IMAGE_TAG=v0.1.0` on the Coolify
+2. `deploy` runs `mhelbich/coolify-deploy-action` (v2, pinned by SHA): sets `IMAGE_TAG=v1.0.0` on the Coolify
    resource, triggers the deploy and waits for Coolify's result.
 
 **Rollback:** re-run the `deploy` job of an older tag, or set `IMAGE_TAG` to an older tag in
@@ -94,7 +94,7 @@ Coolify and Redeploy. Migrations are not rolled back; old code runs against the 
 
 | Variable            | Value                                                                                                                                       |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `IMAGE_TAG`         | Set by CI on each release (`v0.1.0`: with the `v`, like the git tag). `main` to deploy main by hand                                         |
+| `IMAGE_TAG`         | Set by CI on each release (`v1.0.0`: with the `v`, like the git tag). `main` to deploy main by hand                                         |
 | `DATABASE_URL`      | `postgres://sleeper_agent:<pw>@<postgres-uuid>:5432/sleeper_agent` (host: the Postgres resource's UUID, from its "Postgres URL (internal)") |
 | `DISCORD_TOKEN`     | The prod app's bot token (dev has its own app; this token lives only here)                                                                  |
 | `SENTRY_DSN`        | DSN of the sleeper-agent project on GlitchTip. Empty turns error tracking off                                                               |
