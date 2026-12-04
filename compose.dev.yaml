@@ -68,5 +68,3 @@ services:
 
 volumes:
   postgres-data:
-    # The name from when dev shared the project name with the base file: keeps existing dev data.
-    name: sleeper-agent_postgres-data
