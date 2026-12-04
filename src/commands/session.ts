@@ -108,7 +108,8 @@ export const trigger: SlashCommand = {
   async execute(interaction) {
     if (!interaction.inCachedGuild()) return;
     if (!sessions().get(interaction.guildId)) return answer(interaction, "No active session.");
-    await sessions().playNow(interaction.guildId);
+    // Reply first: playing can wait for the voice connection, past Discord's 3 s for a reply.
     await answer(interaction, "Triggered.");
+    await sessions().playNow(interaction.guildId);
   },
 };
