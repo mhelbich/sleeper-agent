@@ -40,8 +40,6 @@ import { renderSession, TIMELINE_FILE } from "./render.js";
 /** Attempts to rejoin after a connection drop that didn't recover by itself. */
 const REJOIN_ATTEMPTS = 3;
 
-const MISSING_PERMISSIONS = RESTJSONErrorCodes.MissingPermissions;
-
 /** Errors that mean the card's channel is out of reach for good, not a hiccup. */
 const LOST_ACCESS = new Set<number | string>([
   RESTJSONErrorCodes.MissingAccess,
@@ -552,13 +550,7 @@ export class SessionManager {
   private async updateMessage(live: LiveSession): Promise<void> {
     if (live.messageBlocked) return;
     try {
-      await this.editOrPost(live, true).catch(async (error: unknown) => {
-        // Missing Permissions may be about the image alone (Attach Files denied in a way the
-        // permission check didn't see): try once more without it before giving up on the card.
-        if (!(error instanceof DiscordAPIError && error.code === MISSING_PERMISSIONS)) throw error;
-        await this.editOrPost(live, false);
-        logEvent("session.imageRefused", { guildId: live.state.guildId, sessionId: live.id });
-      });
+      await this.editOrPost(live);
     } catch (error) {
       // A server took the bot's access away: every later edit would fail the same way, one error
       // report per play. The session itself carries on.
@@ -575,11 +567,11 @@ export class SessionManager {
     }
   }
 
-  private async editOrPost(live: LiveSession, withImage: boolean): Promise<void> {
+  private async editOrPost(live: LiveSession): Promise<void> {
     const channel = this.client.channels.cache.get(live.state.messageChannelId);
     if (!channel?.isSendable()) return;
     // Without Attach Files the whole edit would fail: the summary goes out without its image.
-    const files = withImage && this.canAttach(channel) ? await this.summaryFiles(live) : [];
+    const files = this.canAttach(channel) ? await this.summaryFiles(live) : [];
     const components = renderSession(
       live.id,
       live.state,
@@ -590,8 +582,10 @@ export class SessionManager {
 
     if (live.state.messageId) {
       try {
-        // attachments: [] keeps nothing from before; files adds the timeline, if any.
-        await channel.messages.edit(live.state.messageId, { components, files, attachments: [] });
+        // With the timeline: attachments: [] keeps nothing from before. Without: no attachments
+        // field at all, since Discord wants Attach Files for it even when it's empty.
+        const body = files.length > 0 ? { components, files, attachments: [] } : { components };
+        await channel.messages.edit(live.state.messageId, body);
         return;
       } catch (error) {
         if (!(

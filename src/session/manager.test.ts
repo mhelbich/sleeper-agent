@@ -2,7 +2,6 @@ import { EventEmitter } from "node:events";
 import { Collection, DiscordAPIError, RESTJSONErrorCodes } from "discord.js";
 import type { Client, VoiceBasedChannel, VoiceState } from "discord.js";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Mock } from "vitest";
 import { seededRandom } from "../core/random.js";
 import { startSession } from "../core/session.js";
 import type { SessionSettings } from "../core/session.js";
@@ -328,11 +327,11 @@ describe("the session card", () => {
 });
 
 describe("the summary", () => {
-  async function endedWithPlays() {
+  async function endedWithPlays(): Promise<{ files?: unknown[] }> {
     await started();
     await manager.playNow(GUILD);
     await manager.dispatch(GUILD, { type: "deactivate", now: Date.now() });
-    const calls = vc1.messages.edit.mock.calls as unknown as [string, { files: unknown[] }][];
+    const calls = vc1.messages.edit.mock.calls as unknown as [string, { files?: unknown[] }][];
     return calls.at(-1)![1];
   }
 
@@ -340,37 +339,19 @@ describe("the summary", () => {
     expect((await endedWithPlays()).files).toHaveLength(1);
   });
 
-  it("goes out without the image when Discord refuses it despite the permission check", async () => {
+  it("never sends the attachments field without an image (Discord wants Attach Files for it)", async () => {
     await started();
     await manager.playNow(GUILD);
-    // The fake's edit takes no arguments; the real one gets (id, body).
-    (vc1.messages.edit as Mock).mockImplementation((_id: string, body: { files: unknown[] }) =>
-      body.files.length > 0 ? Promise.reject(missingPermissions()) : Promise.resolve({}),
-    );
-    await manager.dispatch(GUILD, { type: "deactivate", now: Date.now() });
-    const calls = vc1.messages.edit.mock.calls as unknown as [string, { files: unknown[] }][];
-    expect(calls.at(-1)![1].files).toEqual([]);
-    expect(logEvent).toHaveBeenCalledWith("session.imageRefused", expect.any(Object));
-    expect(logEvent).not.toHaveBeenCalledWith("session.messageBlocked", expect.any(Object));
+    const calls = vc1.messages.edit.mock.calls as unknown as [string, object][];
+    expect(calls.at(-1)![1]).not.toHaveProperty("attachments");
   });
 
   it("goes out without the image when the bot can't attach files", async () => {
     vc1.canAttach = false;
-    expect((await endedWithPlays()).files).toEqual([]);
+    expect((await endedWithPlays()).files ?? []).toEqual([]);
     expect(captureError).not.toHaveBeenCalled();
   });
 });
-
-function missingPermissions() {
-  return new DiscordAPIError(
-    { code: RESTJSONErrorCodes.MissingPermissions, message: "Missing Permissions" },
-    RESTJSONErrorCodes.MissingPermissions,
-    403,
-    "PATCH",
-    "/channels/vc1/messages/message-1",
-    {},
-  );
-}
 
 describe("restore on boot", () => {
   it("retries loading the sounds after a database blip", async () => {
