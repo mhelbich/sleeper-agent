@@ -1,0 +1,4 @@
+# Single package; this file only carries pnpm settings.
+allowBuilds:
+  esbuild: true
+  unrs-resolver: true

@@ -1,0 +1,50 @@
+{
+  "name": "sleeper-agent",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "version": "0.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24.15"
+  },
+  "packageManager": "pnpm@12.11.2",
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "test": "vitest run --project unit",
+    "dev": "docker compose -f compose.dev.yaml up",
+    "dev:down": "docker compose -f compose.dev.yaml down",
+    "dev:build": "docker compose -f compose.dev.yaml build",
+    "register": "docker compose -f compose.dev.yaml run --rm --no-deps bot node_modules/.bin/tsx src/register.ts",
+    "register:prod": "docker compose -f compose.dev.yaml run --rm --no-deps -e PROD_DISCORD_TOKEN bot node_modules/.bin/tsx src/register.ts --prod",
+    "emojis": "node scripts/render-emojis.mjs",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "docker compose -f compose.dev.yaml run --rm migrate",
+    "test:integration": "docker build --progress=plain --no-cache-filter test --target test -f docker/Dockerfile ."
+  },
+  "dependencies": {
+    "@discordjs/voice": "0.19.2",
+    "@resvg/resvg-wasm": "2.6.2",
+    "@sentry/node": "11.18.0",
+    "discord.js": "^14.27.0",
+    "drizzle-orm": "^0.45.4",
+    "postgres": "^4.1.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.0",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.4",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^10.15.0",
+    "eslint-config-prettier": "^10.1.8",
+    "globals": "^17.13.0",
+    "prettier": "^3.10.1",
+    "tsdown": "^0.23.7",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}

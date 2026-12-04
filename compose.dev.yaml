@@ -1,0 +1,72 @@
+# Development: Postgres, migrations and the bot under `tsx watch`, from the source tree
+# (`pnpm dev`; the other dev scripts in package.json use this file too). Self-hosting is
+# compose.yaml. .env holds the dev Discord app's token, never prod's (CLAUDE.md rule 8).
+name: sleeper-agent-dev
+
+x-dev-database: &dev-database postgres://sleeper:sleeper@postgres:5432/sleeper
+x-build: &build
+  context: .
+  dockerfile: docker/Dockerfile
+  target: dev
+
+services:
+  postgres:
+    # Same major as production.
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: sleeper
+      POSTGRES_PASSWORD: sleeper
+      POSTGRES_DB: sleeper
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    # localhost only: on 0.0.0.0 anyone on the network could reach it. POSTGRES_PORT changes
+    # the host side when another project holds 5432.
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sleeper"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  migrate:
+    build: *build
+    command: ["node_modules/.bin/tsx", "src/db/migrate.ts"]
+    environment:
+      DATABASE_URL: *dev-database
+      # Deps come from the image (+ the anonymous volume below).
+      pnpm_config_verify_deps_before_run: "false"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes: &workspace
+      - ./:/app
+      - /app/node_modules
+
+  bot:
+    build: *build
+    # tsx directly, not `pnpm dev`: pnpm exits on SIGTERM without passing it on, so the bot's
+    # shutdown would never run. init: tini forwards the signal.
+    command: ["node_modules/.bin/tsx", "watch", "src/index.ts"]
+    init: true
+    environment:
+      DATABASE_URL: *dev-database
+      pnpm_config_verify_deps_before_run: "false"
+      DISCORD_TOKEN: ${DISCORD_TOKEN:?Set DISCORD_TOKEN in .env (the dev app's token)}
+      # Slash commands register here (instant); dev-only commands work only here.
+      DISCORD_DEV_GUILD_ID: ${DISCORD_DEV_GUILD_ID:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      BOT_HEARTBEAT_URL: ${BOT_HEARTBEAT_URL:-}
+      # Logs voice session secrets: dev only.
+      VOICE_DEBUG: ${VOICE_DEBUG:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    volumes: *workspace
+
+volumes:
+  postgres-data:
+    # The name from when dev shared the project name with the base file: keeps existing dev data.
+    name: sleeper-agent_postgres-data

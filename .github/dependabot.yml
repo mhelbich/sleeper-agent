@@ -1,0 +1,52 @@
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # Let new releases age a week before proposing them (supply-chain safety).
+    # Does not delay security updates.
+    cooldown:
+      default-days: 7
+    ignore:
+      # @types/node follows the Node major we run (Dockerfile base image, engines, CI).
+      # Bump it by hand along with those.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+    groups:
+      # One PR for all minor/patch bumps; majors still get their own PR.
+      npm-minor-patch:
+        applies-to: version-updates
+        update-types: [minor, patch]
+      npm-security:
+        applies-to: security-updates
+        patterns: ["*"]
+
+  # The base image digest pins Alpine and with it the ffmpeg build (docker/Dockerfile). A bump
+  # PR runs the Docker test stage in CI before anything ships.
+  - package-ecosystem: docker
+    directory: /docker
+    schedule:
+      interval: weekly
+    ignore:
+      # Node majors move by hand, together with engines and CI.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  # yt-dlp (docker/requirements.txt): it breaks whenever YouTube changes, so no cooldown here.
+  - package-ecosystem: pip
+    directory: /docker
+    schedule:
+      interval: weekly
+    groups:
+      yt-dlp:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns: ["*"]

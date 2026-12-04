@@ -1,0 +1,2 @@
+ALTER TABLE "sounds" ADD COLUMN "rarity" text DEFAULT 'common' NOT NULL;--> statement-breakpoint
+ALTER TABLE "sounds" ADD CONSTRAINT "sounds_rarity_check" CHECK (rarity in ('common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'));

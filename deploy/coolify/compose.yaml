@@ -1,0 +1,63 @@
+# The maintainer's production on Coolify (docs/deployment.md): the prebuilt image, and the bot's
+# database on an existing shared Postgres instead of one of its own (ADR-0001). Variables are
+# set on the Coolify resource; CI sets IMAGE_TAG on each release.
+#
+# Same hardening and health check as the self-hosting compose.yaml at the repo root: keep the
+# two in step.
+name: sleeper-agent
+
+x-image: &image ghcr.io/mhelbich/sleeper-agent:${IMAGE_TAG:-latest}
+# S7: nothing writes outside /tmp (imports, the health file).
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  # Runs before every start of the bot. Not Coolify's pre-deployment command: that runs in the
+  # *old* container.
+  migrate:
+    image: *image
+    command: ["node", "dist/migrate.js"]
+    # Also keeps the exited job out of Coolify's stack health check.
+    restart: "no"
+    environment:
+      # Fails loudly if it's empty.
+      DATABASE_URL: ${DATABASE_URL:-}
+    <<: *hardening
+
+  bot:
+    image: *image
+    restart: unless-stopped
+    # tini as PID 1: forwards SIGTERM (sessions suspend and come back after a deploy) and reaps
+    # what a killed yt-dlp leaves behind.
+    init: true
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-}
+      DISCORD_TOKEN: ${DISCORD_TOKEN}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      # GlitchTip heartbeat monitor, checked in every minute (docs/adr/0004).
+      BOT_HEARTBEAT_URL: ${BOT_HEARTBEAT_URL:-}
+      # The Sentry release. Images are built once per commit and only re-tagged for releases,
+      # so it can't be baked in.
+      APP_VERSION: ${IMAGE_TAG:-latest}
+    # Passes while the bot touched /tmp/healthy in the last 90 s (src/health.ts). Feeds
+    # Coolify's status; GlitchTip is what alerts.
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "const s = require('fs').statSync('/tmp/healthy', { throwIfNoEntry: false }); process.exit(s && Date.now() - s.mtimeMs < 90000 ? 0 : 1)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    <<: *hardening
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    mem_limit: 512m
+    pids_limit: 256

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <title>Legendary</title>
+  <polygon points="30,12 98,12 123,42 64,121 5,42" fill="#ff8000"/>
+  <polygon points="5,42 30,12 35,42" fill="#fff" fill-opacity="0.20"/>
+  <polygon points="30,12 64,42 35,42" fill="#fff" fill-opacity="0.10"/>
+  <polygon points="30,12 98,12 64,42" fill="#fff" fill-opacity="0.40"/>
+  <polygon points="98,12 93,42 64,42" fill="#000" fill-opacity="0.08"/>
+  <polygon points="98,12 123,42 93,42" fill="#000" fill-opacity="0.20"/>
+  <polygon points="5,42 35,42 64,121" fill="#fff" fill-opacity="0.12"/>
+  <polygon points="64,42 93,42 64,121" fill="#000" fill-opacity="0.18"/>
+  <polygon points="93,42 123,42 64,121" fill="#000" fill-opacity="0.35"/>
+  <polygon points="30,12 98,12 123,42 64,121 5,42" fill="none" stroke="#000" stroke-opacity="0.5" stroke-width="5" stroke-linejoin="round"/>
+</svg>

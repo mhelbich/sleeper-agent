@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <title>Mythic</title>
+  <polygon points="64,7 79.3,49 123.9,50.5 88.7,78 101,121 64,96 27,121 39.3,78 4.1,50.5 48.7,49" fill="#e6342a"/>
+  <polygon points="64,70 64,7 48.7,49" fill="#fff" fill-opacity="0.40"/>
+  <polygon points="64,70 64,7 79.3,49" fill="#fff" fill-opacity="0.31"/>
+  <polygon points="64,70 123.9,50.5 79.3,49" fill="#000" fill-opacity="0.06"/>
+  <polygon points="64,70 123.9,50.5 88.7,78" fill="#000" fill-opacity="0.20"/>
+  <polygon points="64,70 101,121 88.7,78" fill="#000" fill-opacity="0.39"/>
+  <polygon points="64,70 101,121 64,96" fill="#000" fill-opacity="0.39"/>
+  <polygon points="64,70 27,121 64,96" fill="#000" fill-opacity="0.18"/>
+  <polygon points="64,70 27,121 39.3,78" fill="#000" fill-opacity="0.05"/>
+  <polygon points="64,70 4.1,50.5 39.3,78" fill="#fff" fill-opacity="0.32"/>
+  <polygon points="64,70 4.1,50.5 48.7,49" fill="#fff" fill-opacity="0.41"/>
+  <polygon points="64,7 79.3,49 123.9,50.5 88.7,78 101,121 64,96 27,121 39.3,78 4.1,50.5 48.7,49" fill="none" stroke="#000" stroke-opacity="0.5" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M110 5 Q110 17 122 17 Q110 17 110 29 Q110 17 98 17 Q110 17 110 5Z" fill="#fff" stroke="#000" stroke-opacity="0.5" stroke-width="2.5" stroke-linejoin="round"/>
+</svg>

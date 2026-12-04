@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <title>Epic</title>
+  <polygon points="64,6 114.2,35 114.2,93 64,122 13.8,93 13.8,35" fill="#a335ee"/>
+  <polygon points="64,6 114.2,35 90,49 64,34" fill="#fff" fill-opacity="0.18"/>
+  <polygon points="114.2,35 114.2,93 90,79 90,49" fill="#000" fill-opacity="0.24"/>
+  <polygon points="114.2,93 64,122 64,94 90,79" fill="#000" fill-opacity="0.40"/>
+  <polygon points="64,122 13.8,93 38,79 64,94" fill="#000" fill-opacity="0.16"/>
+  <polygon points="13.8,93 13.8,35 38,49 38,79" fill="#fff" fill-opacity="0.27"/>
+  <polygon points="13.8,35 64,6 64,34 38,49" fill="#fff" fill-opacity="0.45"/>
+  <polygon points="64,34 90,49 90,79 64,94 38,79 38,49" fill="#fff" fill-opacity="0.12"/>
+  <polygon points="64,6 114.2,35 114.2,93 64,122 13.8,93 13.8,35" fill="none" stroke="#000" stroke-opacity="0.5" stroke-width="5" stroke-linejoin="round"/>
+</svg>

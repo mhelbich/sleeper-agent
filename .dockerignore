@@ -1,0 +1,18 @@
+node_modules
+dist
+coverage
+.git
+
+# Secrets: never in the build context.
+.env
+.env.*
+
+# Not needed to build; changing them shouldn't invalidate the install layers.
+compose*.yaml
+deploy
+docs
+# Uploaded to the Discord app by hand, never read by the bot.
+assets/emojis
+*.md
+.github
+.vscode

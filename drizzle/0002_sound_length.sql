@@ -1,0 +1,1 @@
+ALTER TABLE "guild_settings" ADD COLUMN "max_sound_ms" integer;

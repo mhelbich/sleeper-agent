@@ -1,0 +1,85 @@
+# Self-hosting sleeper-agent: the bot, its own Postgres, and the one-shot migration job.
+#
+#   cp .env.example .env    # set DISCORD_TOKEN and POSTGRES_PASSWORD
+#   docker compose up -d
+#   docker compose run --rm bot node dist/register.js   # once, and after updates that change commands
+#
+# The image is multi-arch (amd64, arm64). Development uses compose.dev.yaml; the maintainer's
+# production is deploy/coolify/compose.yaml (keep its hardening in step with this file's).
+name: sleeper-agent
+
+x-image: &image ghcr.io/mhelbich/sleeper-agent:${IMAGE_TAG:-latest}
+# S7: nothing writes outside /tmp (imports, the health file).
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sleeper_agent
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: sleeper_agent
+    # Holds the sound files too (ADR-0001): back this volume up.
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sleeper_agent"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    # No ports: only the bot and the migration job reach it.
+
+  # Runs before every start of the bot. Never from the bot's entrypoint (CLAUDE.md rule 9).
+  migrate:
+    image: *image
+    command: ["node", "dist/migrate.js"]
+    restart: "no"
+    environment:
+      DATABASE_URL: postgres://sleeper_agent:${POSTGRES_PASSWORD}@postgres:5432/sleeper_agent
+    depends_on:
+      postgres:
+        condition: service_healthy
+    <<: *hardening
+
+  bot:
+    image: *image
+    restart: unless-stopped
+    # tini as PID 1: forwards SIGTERM (sessions suspend and come back after a restart) and reaps
+    # what a killed yt-dlp leaves behind.
+    init: true
+    environment:
+      DATABASE_URL: postgres://sleeper_agent:${POSTGRES_PASSWORD}@postgres:5432/sleeper_agent
+      DISCORD_TOKEN: ${DISCORD_TOKEN:?Set DISCORD_TOKEN in .env}
+      # Optional: error tracking (any Sentry-compatible DSN) and a heartbeat URL that gets a POST
+      # every minute while the bot is connected (docs/adr/0004).
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      BOT_HEARTBEAT_URL: ${BOT_HEARTBEAT_URL:-}
+      APP_VERSION: ${IMAGE_TAG:-latest}
+    # Passes while the bot touched /tmp/healthy in the last 90 s, which it does every minute
+    # while the gateway is ready (src/health.ts).
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "const s = require('fs').statSync('/tmp/healthy', { throwIfNoEntry: false }); process.exit(s && Date.now() - s.mtimeMs < 90000 ? 0 : 1)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    <<: *hardening
+    # Imports are bounded (src/audio/import.ts): 64 MB of /tmp and 512 MB leave headroom.
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    mem_limit: 512m
+    pids_limit: 256
+
+volumes:
+  db-data:
