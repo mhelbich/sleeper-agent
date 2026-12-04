@@ -1,0 +1,34 @@
+# Release notes from the commit messages (https://git-cliff.org), written by CI for every `v*`
+# tag (.github/workflows/ci.yml, `release` job). Preview what the next release would say:
+#   pnpm release-notes
+# Only what matters to someone running the bot: features, fixes, dependency updates.
+
+[changelog]
+header = ""
+body = """
+{% for group, commits in commits | group_by(attribute="group") %}
+### {{ group | striptags | trim }}
+{% for commit in commits %}
+- {% if commit.scope and commit.scope != "deps" %}**{{ commit.scope }}:** {% endif %}{{ commit.message | split(pat="\n") | first | upper_first }} \
+([{{ commit.id | truncate(length=7, end="") }}](https://github.com/mhelbich/sleeper-agent/commit/{{ commit.id }}))
+{%- endfor %}
+{% endfor %}
+{% if previous.version %}
+**Full changelog:** https://github.com/mhelbich/sleeper-agent/compare/{{ previous.version }}...{{ version }}
+{% endif %}
+"""
+footer = ""
+trim = true
+
+[git]
+conventional_commits = true
+# Merge commits and the initial import aren't conventional: left out.
+filter_unconventional = true
+tag_pattern = "v[0-9].*"
+commit_parsers = [
+  { message = "^feat", group = "<!-- 0 -->Features" },
+  { message = "^fix", group = "<!-- 1 -->Fixes" },
+  { message = "^build\\(deps\\)", group = "<!-- 2 -->Dependencies" },
+  # docs, ci, build, test, refactor, chore: nothing a self-hoster needs to read.
+  { message = ".*", skip = true },
+]

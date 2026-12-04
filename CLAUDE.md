@@ -40,9 +40,13 @@ pnpm db:generate         # drizzle-kit: migration from src/db/schema.ts changes 
 pnpm db:migrate          # apply in the dev stack
 ```
 
+Commit messages are conventional (`feat:`, `fix:`, `docs:`, …): `feat`, `fix` and `build(deps)`
+become the release notes (`cliff.toml`, `pnpm release-notes` previews them), so write their
+subjects for people running the bot.
+
 CI (`.github/workflows/ci.yml`) runs all checks plus the Docker test stage, then builds and
 smoke-tests the image on native amd64 and arm64 runners and merges both into one multi-arch tag.
-A `v*` tag promotes and deploys; pushes to `main` never deploy. `compose.yaml` and
+A `v*` tag promotes, creates the GitHub release and deploys; pushes to `main` never deploy. `compose.yaml` and
 `deploy/coolify/compose.yaml` must keep the same hardening and health check (CI compares them).
 
 ## Architecture

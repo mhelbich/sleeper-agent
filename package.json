@@ -20,6 +20,7 @@
     "register": "docker compose -f compose.dev.yaml run --rm --no-deps bot node_modules/.bin/tsx src/register.ts",
     "register:prod": "docker compose -f compose.dev.yaml run --rm --no-deps -e PROD_DISCORD_TOKEN bot node_modules/.bin/tsx src/register.ts --prod",
     "emojis": "node scripts/render-emojis.mjs",
+    "release-notes": "git-cliff --unreleased --strip all",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "docker compose -f compose.dev.yaml run --rm migrate",
     "test:integration": "docker build --progress=plain --no-cache-filter test --target test -f docker/Dockerfile ."
@@ -39,6 +40,7 @@
     "drizzle-kit": "^0.31.11",
     "eslint": "^10.15.0",
     "eslint-config-prettier": "^10.1.9",
+    "git-cliff": "^2.14.2",
     "globals": "^17.13.0",
     "prettier": "^3.10.1",
     "tsdown": "^0.23.7",

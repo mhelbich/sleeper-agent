@@ -47,13 +47,20 @@ Pushes to `main` never deploy (Coolify's Auto Deploy is **off**).
 ## Shipping a release
 
 ```bash
-git tag v1.0.0 && git push origin v1.0.0
+pnpm release-notes   # what the release notes will say: feat, fix and build(deps) commits since the last tag
+git tag v1.0.1 && git push origin v1.0.1
 ```
+
+Versions follow semver: the environment variables, `compose.yaml`, the slash commands and stored
+data are the public interface, so breaking one of them is a major release. Commit messages are
+conventional (`feat:`, `fix:`, …) because they become the release notes (`cliff.toml`).
 
 1. `promote` tags the commit's `:sha-…` image as `:v1.0.0` and `:latest` (registry-side copy, no
    rebuild). Only commits that passed `main`'s CI can be released; if the tag is pushed together
    with `main`, it waits up to 20 minutes for the image.
-2. `deploy` runs `mhelbich/coolify-deploy-action` (v2, pinned by SHA): sets `IMAGE_TAG=v1.0.0` on the Coolify
+2. `release` creates the GitHub release with notes generated from the commits since the last
+   tag, unless a release for the tag already exists.
+3. `deploy` runs `mhelbich/coolify-deploy-action` (v2, pinned by SHA): sets `IMAGE_TAG=v1.0.0` on the Coolify
    resource, triggers the deploy and waits for Coolify's result.
 
 **Rollback:** re-run the `deploy` job of an older tag, or set `IMAGE_TAG` to an older tag in
