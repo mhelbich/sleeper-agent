@@ -19,7 +19,14 @@ import { RARITIES, RARITY_NAMES } from "../core/rarity.js";
 import type { SoundMeta } from "../db/sounds.js";
 import { MAX_SOUNDS_PER_GUILD } from "../db/sounds.js";
 import { encodeCustomId } from "../discord/custom-id.js";
-import { listIcons, rarityEmoji, rarityIcon, rarityLabel } from "../discord/rarity.js";
+import {
+  listIcons,
+  rarityEmoji,
+  rarityIcon,
+  rarityLabel,
+  rarityShare,
+  SHARES_LINE,
+} from "../discord/rarity.js";
 import { ACCENT } from "../discord/ui.js";
 
 export const SOUNDS_PREFIX = "snd";
@@ -39,7 +46,7 @@ export function overview(
   const body =
     sounds.length === 0
       ? "No sounds yet. Add one with `/sounds add`."
-      : `${lines.join("\n")}\n-# ${sounds.length}/${MAX_SOUNDS_PER_GUILD} sounds`;
+      : `${lines.join("\n")}\n-# ${sounds.length}/${MAX_SOUNDS_PER_GUILD} sounds\n-# ${SHARES_LINE}`;
   const container = new ContainerBuilder()
     .setAccentColor(ACCENT)
     .addTextDisplayComponents(
@@ -127,6 +134,11 @@ export function editSoundModal(sound: SoundMeta): ModalBuilder {
               RARITIES.map((tier) =>
                 new StringSelectMenuOptionBuilder()
                   .setLabel(RARITY_NAMES[tier])
+                  .setDescription(
+                    tier === "common"
+                      ? "Whatever the rarer tiers leave"
+                      : `${rarityShare(tier)} of plays`,
+                  )
                   .setValue(tier)
                   .setEmoji(rarityEmoji(tier))
                   .setDefault(tier === sound.rarity),

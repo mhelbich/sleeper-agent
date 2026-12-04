@@ -1,5 +1,5 @@
 import type { APIMessageComponentEmoji, Client } from "discord.js";
-import { RARITIES, RARITY_NAMES } from "../core/rarity.js";
+import { RARITIES, RARITY_NAMES, SHARES } from "../core/rarity.js";
 import type { Rarity } from "../core/rarity.js";
 import { logEvent } from "../log.js";
 import { captureError } from "../sentry.js";
@@ -67,3 +67,16 @@ export function listIcons(rarities: Iterable<Rarity>): boolean {
   for (const rarity of rarities) if (rarity !== "common") return true;
   return false;
 }
+
+/** A tier's share of plays: "12 %", or "the rest" for Common (always the lowest tier present). */
+export function rarityShare(rarity: Rarity): string {
+  return rarity === "common" ? "the rest" : `${Math.round(SHARES[rarity] * 100)} %`;
+}
+
+/**
+ * How the tiers split the plays, for the library. The fixed shares hold for the tiers above the
+ * lowest one in a session; that one takes the rest (ADR-0006).
+ */
+export const SHARES_LINE = `Shares of plays: ${RARITIES.filter((tier) => tier !== "common")
+  .map((tier) => `${RARITY_NAMES[tier]} ${rarityShare(tier)}`)
+  .join(", ")}. The lowest tier in a session gets the rest, split evenly between its sounds.`;

@@ -7,6 +7,7 @@ import { MAX_NAME_LENGTH } from "../core/input.js";
 import { RARITIES, RARITY_NAMES } from "../core/rarity.js";
 import { listSounds } from "../db/sounds.js";
 import { addFromCommand } from "../sounds/add.js";
+import { rarityShare } from "../discord/rarity.js";
 import { overview } from "../sounds/ui.js";
 import type { SlashCommand } from "../types.js";
 
@@ -25,7 +26,12 @@ function withSoundOptions(sub: SlashCommandSubcommandBuilder): SlashCommandSubco
       option
         .setName("rarity")
         .setDescription("How often it plays compared to the others (default: Common)")
-        .addChoices(RARITIES.map((tier) => ({ name: RARITY_NAMES[tier], value: tier }))),
+        .addChoices(
+          RARITIES.map((tier) => ({
+            name: `${RARITY_NAMES[tier]} (${rarityShare(tier)})`,
+            value: tier,
+          })),
+        ),
     )
     .addStringOption((option) =>
       option

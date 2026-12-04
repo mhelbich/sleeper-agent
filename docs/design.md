@@ -42,8 +42,10 @@ link ─► yt-dlp / fetch ───┘               normalise loudness, cut to
 
 ### Browsing
 
-`/sounds list` posts an overview (every sound with its length, tier and uploader) with a select
-menu. Picking a sound turns the message into a detail view: ▶ Preview (a private audio reply),
+`/sounds list` posts an overview (every sound with its length, tier and uploader, and a line with
+the tiers' shares of plays) with a select menu. The tier pickers in `/sounds add` and the Edit form
+show the shares too ("Rare (12 %)"). The overview stays under Discord's 4000 characters even with
+25 long, fully escaped names (`ui.test.ts`). Picking a sound turns the message into a detail view: ▶ Preview (a private audio reply),
 ✏ Edit (name and rarity, managers), 🗑 Delete (managers), ← Back. One select instead of buttons per
 sound keeps the message under 10 components and never needs paging.
 
