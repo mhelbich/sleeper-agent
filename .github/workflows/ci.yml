@@ -278,7 +278,7 @@ jobs:
       # SHA-pinned like the rest (Dependabot keeps the SHAs current): it gets COOLIFY_TOKEN.
       # Pins the release tag rather than redeploying :latest, so a rollback is re-running this
       # job for an older tag. Waits for Coolify's result: a failed deploy fails the job.
-      - uses: mhelbich/coolify-deploy-action@4baeb6a694c8751bd502d14027ebddc4fc775265 # v2.0.2
+      - uses: mhelbich/coolify-deploy-action@0fdfc49a6e578120051dca904887f5cded294fa7 # v2.1.0
         with:
           # A secret, not a variable: the log prints an action's inputs, masking only secrets.
           url: ${{ secrets.COOLIFY_URL }}
