@@ -7,7 +7,7 @@
 # releases of that minor still come in at build time: exact versions vanish from its repos.
 # Every stage (dev, test, runtime) shares this base. Bump the digest (Dependabot) — the test
 # stage runs against it before anything ships. Alpine 3.24 → ffmpeg 8.1.x.
-FROM public.ecr.aws/docker/library/node:24-alpine@sha256:8a32c8cf649a49915a66e81e7a609223c708d0adabf288ee3f4077d765542f85 AS base
+FROM public.ecr.aws/docker/library/node:24-alpine@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4 AS base
 RUN apk add --no-cache ffmpeg~8.1 python3
 # yt-dlp for URL import (docs/adr/0005), pinned with hashes in requirements.txt (Dependabot: pip).
 # A venv of its own, without pip afterwards; only the yt-dlp entry point goes on PATH.
